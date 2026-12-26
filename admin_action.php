@@ -1,0 +1,14 @@
+<?php require 'config.php';
+admin_only();
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') go('admin.php');
+csrf_check();
+$id = (int)($_POST['id'] ?? 0);
+$ver = $_POST['verifikasi'] ?? 'Belum';
+$status = $_POST['status'] ?? 'Aktif';
+if (!in_array($ver, ['Belum', 'Terverifikasi', 'Ditolak'], true) || !in_array($status, ['Aktif', 'Cocok/Ditemukan', 'Selesai', 'Ditolak'], true)) exit('Data tidak valid.');
+$st = $db->prepare('UPDATE laporan_barang SET verifikasi=?,status=? WHERE id_laporan=?');
+$st->bind_param('ssi', $ver, $status, $id);
+$st->execute();
+$st->close();
+flash('success', 'Verifikasi dan status laporan diperbarui.');
+go('detail.php?id=' . $id);
